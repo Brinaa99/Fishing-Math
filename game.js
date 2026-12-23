@@ -704,192 +704,351 @@
       ctx.translate(sx, sy);
     }
 
-    // 1. Sky Surface Zone
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 115);
-    skyGrad.addColorStop(0, '#091326');
-    skyGrad.addColorStop(1, '#0f244a');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, canvas.width, 115);
+    const now = Date.now() * 0.001;
+    const waterY = 118;
 
-    // Stars / Constellations in night sky
-    ctx.fillStyle = '#ffffff';
-    for (let i = 0; i < 18; i++) {
-      const sx = ((i * 67 + 23) % canvas.width);
-      const sy = ((i * 31 + 11) % 80);
-      ctx.fillRect(sx, sy, 2, 2);
+    // 1. Sunny Tropical Daytime Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+    skyGrad.addColorStop(0, '#38bdf8');
+    skyGrad.addColorStop(0.65, '#bae6fd');
+    skyGrad.addColorStop(1, '#fef9c3');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, canvas.width, waterY);
+
+    // Warm Sun + Halo
+    const sunX = canvas.width - 90;
+    const sunY = 44;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 64);
+    sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+    sunGlow.addColorStop(0.45, 'rgba(253, 224, 71, 0.4)');
+    sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 64, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft Drifting Clouds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 290 + now * (8 + i * 2)) % (canvas.width + 160)) - 80;
+      const cy = 32 + (i % 2) * 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.arc(cx + 18, cy - 6, 22, 0, Math.PI * 2);
+      ctx.arc(cx + 38, cy, 16, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // 2. Deep Luminous Arcade Reef Water Gradient
-    const waterGrad = ctx.createLinearGradient(0, 115, 0, canvas.height);
-    waterGrad.addColorStop(0, '#0284c7');
-    waterGrad.addColorStop(0.35, '#0369a1');
-    waterGrad.addColorStop(0.8, '#0f172a');
-    waterGrad.addColorStop(1, '#020617');
-    ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, 115, canvas.width, canvas.height - 115);
+    // Distant Tropical Island Silhouette on Horizon
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width * 0.14, waterY + 4, 85, 24, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width * 0.14, waterY + 5, 92, 9, 0, Math.PI, 0);
+    ctx.fill();
 
-    // Light Shafts breaking through water
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
-    for (let i = 0; i < 4; i++) {
-      const sx = canvas.width * 0.2 + i * 200;
+    // 2. Clear Turquoise-to-Ocean Tropical Lagoon Water
+    const waterGrad = ctx.createLinearGradient(0, waterY, 0, canvas.height);
+    waterGrad.addColorStop(0, '#22d3ee');
+    waterGrad.addColorStop(0.28, '#0ea5e9');
+    waterGrad.addColorStop(0.75, '#0284c7');
+    waterGrad.addColorStop(1, '#0369a1');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, waterY, canvas.width, canvas.height - waterY);
+
+    // Sunbeams Shimmering Through Water
+    for (let i = 0; i < 5; i++) {
+      const sx = canvas.width * (0.1 + i * 0.21) + Math.sin(now * 0.6 + i) * 14;
+      const beamGrad = ctx.createLinearGradient(sx, waterY, sx + 50, canvas.height);
+      beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = beamGrad;
       ctx.beginPath();
-      ctx.moveTo(sx, 115);
-      ctx.lineTo(sx + 80, 115);
-      ctx.lineTo(sx + 140, canvas.height);
-      ctx.lineTo(sx - 20, canvas.height);
+      ctx.moveTo(sx, waterY);
+      ctx.lineTo(sx + 56, waterY);
+      ctx.lineTo(sx + 130, canvas.height);
+      ctx.lineTo(sx + 10, canvas.height);
       ctx.closePath();
       ctx.fill();
     }
 
-    // Sea Surface Wave Line
-    ctx.strokeStyle = '#38bdf8';
+    // Rolling Foam Surface Wave
+    ctx.beginPath();
+    ctx.moveTo(0, waterY);
+    for (let x = 0; x <= canvas.width; x += 24) {
+      const wy = waterY + Math.sin(x * 0.035 + now * 2.6) * 4;
+      ctx.lineTo(x, wy);
+    }
+    ctx.lineTo(canvas.width, waterY + 14);
+    ctx.lineTo(0, waterY + 14);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fill();
+
+    ctx.strokeStyle = '#e0f2fe';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    for (let x = 0; x <= canvas.width; x += 30) {
-      const wy = 115 + Math.sin(x * 0.05 + Date.now() * 0.003) * 3;
+    for (let x = 0; x <= canvas.width; x += 24) {
+      const wy = waterY + Math.sin(x * 0.035 + now * 2.6) * 4;
       if (x === 0) ctx.moveTo(x, wy);
       else ctx.lineTo(x, wy);
     }
     ctx.stroke();
 
-    // Sea Floor Sandy Reef
-    ctx.fillStyle = '#0f1d38';
-    ctx.fillRect(0, canvas.height - 24, canvas.width, 24);
-    ctx.fillStyle = '#1e3a6a';
-    ctx.fillRect(0, canvas.height - 24, canvas.width, 3);
+    // Rolling Golden Sandy Ocean Floor
+    const sandGrad = ctx.createLinearGradient(0, canvas.height - 52, 0, canvas.height);
+    sandGrad.addColorStop(0, '#fde68a');
+    sandGrad.addColorStop(1, '#d97706');
+    ctx.fillStyle = sandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height);
+    ctx.lineTo(0, canvas.height - 32);
+    for (let x = 0; x <= canvas.width; x += 40) {
+      const sy = canvas.height - 34 + Math.sin(x * 0.015) * 9;
+      ctx.lineTo(x, sy);
+    }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+    ctx.fill();
 
-    // Glowing Neon Coral Silhouette
-    for (let i = 40; i < canvas.width; i += 110) {
-      ctx.fillStyle = (i % 220 === 0) ? '#ec4899' : '#10b981';
-      ctx.globalAlpha = 0.5;
+    // Swaying Kelp Ribbons & Reef Rocks
+    for (let x = 35; x < canvas.width; x += 95) {
+      const sway = Math.sin(now * 2 + x * 0.05) * 10;
+      const baseY = canvas.height - 26;
+      const h = 42 + (x % 36);
+      ctx.strokeStyle = (x % 2 === 0) ? '#10b981' : '#059669';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.ellipse(i, canvas.height - 20, 16, 28, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1.0;
+      ctx.moveTo(x, baseY);
+      ctx.quadraticCurveTo(x + sway, baseY - h * 0.5, x - sway * 0.5, baseY - h);
+      ctx.stroke();
+
+      // Coral Branch Accent
+      if (x % 190 === 35) {
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(x + 28, baseY - 6, 12, Math.PI, 0);
+        ctx.arc(x + 38, baseY - 12, 9, Math.PI, 0);
+        ctx.arc(x + 18, baseY - 10, 8, Math.PI, 0);
+        ctx.fill();
+      }
     }
 
-    // 3. Render Bubbles
+    // 3. Render Bubbles with Specular Dot
     bubbles.forEach(b => {
       ctx.save();
-      ctx.globalAlpha = b.alpha;
-      ctx.strokeStyle = '#7dd3fc';
+      ctx.globalAlpha = Math.min(0.85, b.alpha + 0.15);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
+      ctx.strokeStyle = '#e0f2fe';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(b.x - b.radius * 0.32, b.y - b.radius * 0.32, Math.max(1.2, b.radius * 0.25), 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     });
 
-    // 4. Render Swimming Fishes
+    // 4. Render Expressive Tropical Fishes
     fishes.forEach(f => {
       ctx.save();
       ctx.translate(f.x, f.y);
       if (f.direction === -1) ctx.scale(-1, 1);
 
-      // Tail
-      const tailWiggle = Math.sin(f.tailWiggle) * 6;
+      const hw = f.width / 2;
+      const hh = f.height / 2;
+      const tailWiggle = Math.sin(f.tailWiggle) * 7;
+
+      // Forked Tail Fin
       ctx.fillStyle = f.species.fins;
       ctx.beginPath();
-      ctx.moveTo(-f.width / 2, 0);
-      ctx.lineTo(-f.width / 2 - 16, -14 + tailWiggle);
-      ctx.lineTo(-f.width / 2 - 16, 14 + tailWiggle);
+      ctx.moveTo(-hw + 4, 0);
+      ctx.quadraticCurveTo(-hw - 10, -14 + tailWiggle, -hw - 20, -16 + tailWiggle);
+      ctx.quadraticCurveTo(-hw - 12, tailWiggle * 0.4, -hw - 20, 16 + tailWiggle);
+      ctx.quadraticCurveTo(-hw - 10, 14 + tailWiggle, -hw + 4, 0);
       ctx.closePath();
       ctx.fill();
 
-      // Body
-      ctx.fillStyle = f.species.body;
+      // Top Dorsal Fin
+      ctx.fillStyle = f.species.fins;
       ctx.beginPath();
-      ctx.ellipse(0, 0, f.width / 2, f.height / 2, 0, 0, Math.PI * 2);
+      ctx.moveTo(-10, -hh + 3);
+      ctx.quadraticCurveTo(2, -hh - 12, 14, -hh + 4);
+      ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = f.species.fins;
-      ctx.lineWidth = 2.5;
+
+      // Fish Body with Glossy Gradient
+      const bodyGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.22, f.species.body);
+      bodyGrad.addColorStop(1, f.species.fins);
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Eye
+      // Cute Pectoral Fin
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(-4, 7, 9, 4.5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expressive Eye
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(16, -6, 5, 0, Math.PI * 2);
+      ctx.arc(hw - 14, -5, 6.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(18, -6, 2.5, 0, Math.PI * 2);
+      ctx.arc(hw - 12, -5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(hw - 13, -6.5, 1.3, 0, Math.PI * 2);
       ctx.fill();
 
-      // Number Tag
+      // Crisp Number Pill Badge
       ctx.save();
       if (f.direction === -1) ctx.scale(-1, 1);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(-18, -12, 34, 24, 10);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = `900 19px 'Fredoka', cursive, sans-serif`;
+      ctx.font = "900 17px 'Fredoka', cursive, sans-serif";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-      ctx.shadowBlur = 4;
-      ctx.fillText(f.number, 0, 1);
+      ctx.fillText(f.number, -1, 1);
       ctx.restore();
 
       ctx.restore();
     });
 
-    // 5. Render Line & Hook
-    ctx.strokeStyle = '#e2e8f0';
+    // 5. Render Fishing Line & Shiny Hook
+    const boatBob = Math.sin(now * 3.2) * 3;
+    const rodTipX = boat.x + 42;
+    const rodTipY = boat.y - 26 + boatBob;
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(boat.x + 35, 75);
+    ctx.moveTo(rodTipX, rodTipY);
     ctx.lineTo(hook.x, hook.y);
     ctx.stroke();
 
-    // Hook
+    // Red-and-White Bobber near Waterline
+    if (hook.y > waterY + 12) {
+      ctx.save();
+      ctx.translate(hook.x, waterY + 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Golden Hook
     ctx.save();
     ctx.translate(hook.x, hook.y);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(0, 12);
-    ctx.arc(-5, 12, 5, 0, Math.PI);
+    ctx.arc(-5, 12, 5.5, 0, Math.PI);
     ctx.stroke();
     ctx.restore();
 
-    // 6. Render Boat & Angler
+    // 6. Render Detailed Wooden Fishing Boat & Angler
     ctx.save();
-    ctx.translate(boat.x, boat.y);
+    ctx.translate(boat.x, boat.y + boatBob);
 
-    // Boat Hull
-    ctx.fillStyle = '#f59e0b';
+    // Boat Shadow on Water
+    ctx.fillStyle = 'rgba(3, 105, 161, 0.35)';
     ctx.beginPath();
-    ctx.moveTo(-boat.width / 2, 0);
-    ctx.lineTo(boat.width / 2, 0);
-    ctx.lineTo(boat.width / 2 - 12, boat.height);
-    ctx.lineTo(-boat.width / 2 + 12, boat.height);
+    ctx.ellipse(0, boat.height + 2, boat.width * 0.52, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angler Character (behind gunwale)
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.roundRect(-12, -20, 24, 22, 6);
+    ctx.fill();
+    // Head
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath();
+    ctx.arc(0, -30, 12, 0, Math.PI * 2);
+    ctx.fill();
+    // Friendly Eye & Smile
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(5, -31, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#9a3412';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(4, -27, 4, 0.1, Math.PI * 0.75);
+    ctx.stroke();
+    // Straw Sun Hat
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.ellipse(0, -38, 19, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -39, 10, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-10, -41, 20, 3);
+
+    // Curved Fishing Rod
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(8, -12);
+    ctx.quadraticCurveTo(26, -24, 42, -26);
+    ctx.stroke();
+
+    // Curved Planked Wooden Hull
+    const hullGrad = ctx.createLinearGradient(0, 0, 0, boat.height);
+    hullGrad.addColorStop(0, '#f59e0b');
+    hullGrad.addColorStop(1, '#b45309');
+    ctx.fillStyle = hullGrad;
+    ctx.beginPath();
+    ctx.moveTo(-boat.width / 2 - 4, 0);
+    ctx.lineTo(boat.width / 2 + 6, 0);
+    ctx.quadraticCurveTo(boat.width / 2, boat.height, boat.width / 2 - 16, boat.height);
+    ctx.lineTo(-boat.width / 2 + 14, boat.height);
+    ctx.quadraticCurveTo(-boat.width / 2, boat.height, -boat.width / 2 - 4, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Angler Character
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(-10, -18, 20, 20);
-
-    ctx.beginPath();
-    ctx.arc(0, -28, 12, 0, Math.PI * 2);
-    ctx.fillStyle = '#fed7aa';
-    ctx.fill();
-
-    // Sou'wester Hat
+    // White & Red Nautical Hull Stripe
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-boat.width / 2 + 6, 5, boat.width - 10, 4);
     ctx.fillStyle = '#ef4444';
-    ctx.fillRect(-16, -34, 32, 6);
-    ctx.beginPath();
-    ctx.arc(0, -34, 10, Math.PI, 0);
-    ctx.fill();
-
-    // Fishing Rod
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(5, -15);
-    ctx.lineTo(35, -15);
-    ctx.stroke();
+    ctx.fillRect(-boat.width / 2 + 8, 9, boat.width - 14, 3);
 
     ctx.restore();
 
@@ -908,11 +1067,12 @@
     floatingTexts.forEach(ft => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, ft.alpha);
-      ctx.fillStyle = ft.color;
-      ctx.font = "900 20px 'Fredoka', cursive, sans-serif";
+      ctx.font = "900 21px 'Fredoka', cursive, sans-serif";
       ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-      ctx.shadowBlur = 6;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     });
